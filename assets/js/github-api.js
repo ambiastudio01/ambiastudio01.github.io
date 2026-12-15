@@ -356,6 +356,26 @@ export async function fetchReadme({
     try {
       response = await fetchImpl(url, { headers });
     } catch {
+      try {
+        const rawFallbackUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repository)}/${encodeRepoPath(cfg.branch)}/${encodeRepoPath(cfg.readmePath)}`;
+        const rawRes = await fetchImpl(rawFallbackUrl);
+        if (rawRes.ok) {
+          const content = await rawRes.text();
+          return {
+            status: 'updated',
+            content,
+            sha: null,
+            etag: null,
+            size: content.length,
+            htmlUrl: null,
+            path: cfg.readmePath,
+            rateLimit: null,
+            fetchedAt: Date.now(),
+          };
+        }
+      } catch {
+        // Fall through to NETWORK_ERROR
+      }
       throw new GitHubApiError(
         'NETWORK_ERROR',
         'Network error while fetching documentation from GitHub.',
@@ -375,46 +395,69 @@ export async function fetchReadme({
       };
     }
 
-    if (response.status === 403 || response.status === 429) {
-      const retryAfter = Number(response.headers.get('retry-after')) || null;
-      if (rateLimit?.remaining === 0 || response.status === 429) {
+    if (response.status === 403 || response.status === 429 || response.status === 404) {
+      try {
+        const rawFallbackUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repository)}/${encodeRepoPath(cfg.branch)}/${encodeRepoPath(cfg.readmePath)}`;
+        const rawRes = await fetchImpl(rawFallbackUrl);
+        if (rawRes.ok) {
+          const content = await rawRes.text();
+          return {
+            status: 'updated',
+            content,
+            sha: null,
+            etag: responseEtag,
+            size: content.length,
+            htmlUrl: null,
+            path: cfg.readmePath,
+            rateLimit,
+            fetchedAt: Date.now(),
+          };
+        }
+      } catch {
+        // Fall through to original status handling
+      }
+
+      if (response.status === 403 || response.status === 429) {
+        const retryAfter = Number(response.headers.get('retry-after')) || null;
+        if (rateLimit?.remaining === 0 || response.status === 429) {
+          throw new GitHubApiError(
+            'RATE_LIMITED',
+            `GitHub API rate limit reached. Try again ${formatResetTime(rateLimit?.resetAt)}.`,
+            { status: response.status, rateLimit, retryAfterSeconds: retryAfter },
+          );
+        }
         throw new GitHubApiError(
-          'RATE_LIMITED',
-          `GitHub API rate limit reached. Try again ${formatResetTime(rateLimit?.resetAt)}.`,
-          { status: response.status, rateLimit, retryAfterSeconds: retryAfter },
+          'API_ERROR',
+          'GitHub refused access to this README. Ensure the repository is public.',
+          { status: response.status, rateLimit },
         );
       }
-      throw new GitHubApiError(
-        'API_ERROR',
-        'GitHub refused access to this README. Ensure the repository is public.',
-        { status: response.status, rateLimit },
-      );
-    }
 
-    if (response.status === 404) {
-      // Disambiguate invalid repository vs missing README/branch
-      let repoInfo = null;
-      try {
-        repoInfo = await fetchRepositoryInfo(cfg.owner, cfg.repository, { fetchImpl });
-      } catch (repoErr) {
-        if (repoErr instanceof GitHubApiError && repoErr.code === 'REPO_NOT_FOUND') {
-          throw repoErr;
+      if (response.status === 404) {
+        // Disambiguate invalid repository vs missing README/branch
+        let repoInfo = null;
+        try {
+          repoInfo = await fetchRepositoryInfo(cfg.owner, cfg.repository, { fetchImpl });
+        } catch (repoErr) {
+          if (repoErr instanceof GitHubApiError && repoErr.code === 'REPO_NOT_FOUND') {
+            throw repoErr;
+          }
         }
-      }
 
-      if (repoInfo && repoInfo.defaultBranch && repoInfo.defaultBranch !== cfg.branch) {
+        if (repoInfo && repoInfo.defaultBranch && repoInfo.defaultBranch !== cfg.branch) {
+          throw new GitHubApiError(
+            'README_NOT_FOUND',
+            `File "${cfg.readmePath}" was not found on branch "${cfg.branch}". This repository's default branch is "${repoInfo.defaultBranch}".`,
+            { status: 404, rateLimit, suggestedBranch: repoInfo.defaultBranch },
+          );
+        }
+
         throw new GitHubApiError(
           'README_NOT_FOUND',
-          `File "${cfg.readmePath}" was not found on branch "${cfg.branch}". This repository's default branch is "${repoInfo.defaultBranch}".`,
-          { status: 404, rateLimit, suggestedBranch: repoInfo.defaultBranch },
+          `File "${cfg.readmePath}" was not found in ${cfg.owner}/${cfg.repository} (${cfg.branch}).`,
+          { status: 404, rateLimit },
         );
       }
-
-      throw new GitHubApiError(
-        'README_NOT_FOUND',
-        `File "${cfg.readmePath}" was not found in ${cfg.owner}/${cfg.repository} (${cfg.branch}).`,
-        { status: 404, rateLimit },
-      );
     }
 
     if (!response.ok) {
