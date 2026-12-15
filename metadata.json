@@ -1,0 +1,6 @@
+{
+  "name": "Tufaful Documentation",
+  "description": "Dynamic GitBook-inspired GitHub README documentation website for tufaful.github.io built with pure HTML5, CSS3, and Vanilla ES Modules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
