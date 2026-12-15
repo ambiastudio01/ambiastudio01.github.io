@@ -152,6 +152,26 @@ function readUrlSourceParams(search = window.location.search) {
 }
 
 /**
+ * Detect GitHub owner/username automatically from GitHub Pages hostname (e.g. username.github.io).
+ */
+function detectGithubOwnerFromHostname() {
+  if (typeof window === 'undefined' || !window.location) {
+    return null;
+  }
+  const hostname = window.location.hostname.toLowerCase();
+  if (hostname.endsWith('.github.io')) {
+    const parts = hostname.split('.');
+    if (parts.length >= 3) {
+      const sub = parts[0];
+      if (sub && sub !== 'www' && sub !== 'pages') {
+        return sub;
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Load site configuration from ./config/site.config.json and merge runtime overrides.
  */
 export async function loadSiteConfig() {
@@ -171,6 +191,13 @@ export async function loadSiteConfig() {
   const baseConfig = mergeConfig(DEFAULT_CONFIG, fileConfig);
   let activeGithub = { ...baseConfig.github };
   let hasOverride = false;
+
+  // Auto-detect GitHub owner from GitHub Pages hostname if config is still default
+  const detectedOwner = detectGithubOwnerFromHostname();
+  if (detectedOwner && activeGithub.owner === 'tufaful') {
+    activeGithub.owner = detectedOwner;
+    activeGithub.repository = detectedOwner;
+  }
 
   if (baseConfig.features.allowRuntimeRepoSwitch) {
     const saved = getSavedSourceOverride();

@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   'manifest.webmanifest',
   'robots.txt',
   '.nojekyll',
+  'LICENSE',
 ];
 
 const ROOT_DIR = import.meta.dirname;
