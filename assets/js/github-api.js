@@ -268,56 +268,83 @@ export async function fetchUserRepositories(owner, { fetchImpl = globalThis.fetc
   const dedupeKey = `user-repos:${normalizedOwner.toLowerCase()}`;
 
   return deduplicatedFetch(dedupeKey, async () => {
-    const perPage = 100;
-    const maxPages = 5;
     const collected = [];
+    let success = false;
 
-    for (let page = 1; page <= maxPages; page += 1) {
-      const url = `${GITHUB_API_BASE}/users/${encodeURIComponent(normalizedOwner)}/repos?sort=updated&direction=desc&per_page=${perPage}&page=${page}&type=public`;
+    try {
+      const perPage = 100;
+      const maxPages = 3;
 
-      let response;
-      try {
-        response = await fetchImpl(url, {
+      for (let page = 1; page <= maxPages; page += 1) {
+        const url = `${GITHUB_API_BASE}/users/${encodeURIComponent(normalizedOwner)}/repos?sort=updated&direction=desc&per_page=${perPage}&page=${page}&type=public`;
+
+        const response = await fetchImpl(url, {
           headers: GITHUB_API_HEADERS,
           cache: 'no-store',
         });
-      } catch {
-        throw new GitHubApiError('NETWORK_ERROR', 'Unable to load public repositories right now.');
-      }
 
-      const rateLimit = extractRateLimit(response.headers);
+        if (response.status === 403 || response.status === 429 || !response.ok) {
+          break;
+        }
 
-      if (response.status === 403 || response.status === 429) {
-        if (rateLimit?.remaining === 0 || response.status === 429) {
-          throw new GitHubApiError(
-            'RATE_LIMITED',
-            `GitHub API rate limit reached. Try again ${formatResetTime(rateLimit?.resetAt)}.`,
-            { status: response.status, rateLimit },
-          );
+        const pageItems = await response.json();
+        if (!Array.isArray(pageItems)) {
+          break;
+        }
+
+        collected.push(...pageItems);
+        success = true;
+
+        if (pageItems.length < perPage) {
+          break;
         }
       }
-
-      if (!response.ok) {
-        throw new GitHubApiError(
-          'API_ERROR',
-          `Unable to fetch repositories (HTTP ${response.status}).`,
-          { status: response.status, rateLimit },
-        );
-      }
-
-      const pageItems = await response.json();
-      if (!Array.isArray(pageItems)) {
-        break;
-      }
-
-      collected.push(...pageItems);
-
-      if (pageItems.length < perPage) {
-        break;
-      }
+    } catch {
+      // Ignore network errors on primary endpoint and try fallbacks
     }
 
-    return sortRepositoriesWithPinnedFirst(collected, normalizedOwner);
+    if (success && collected.length > 0) {
+      return sortRepositoriesWithPinnedFirst(collected, normalizedOwner);
+    }
+
+    // Fallback tier 1: GitHub Search API (/search/repositories?q=user:...)
+    try {
+      const searchUrl = `${GITHUB_API_BASE}/search/repositories?q=user:${encodeURIComponent(normalizedOwner)}&per_page=100`;
+      const searchRes = await fetchImpl(searchUrl, {
+        headers: GITHUB_API_HEADERS,
+        cache: 'no-store',
+      });
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        if (Array.isArray(searchData.items) && searchData.items.length > 0) {
+          return sortRepositoriesWithPinnedFirst(searchData.items, normalizedOwner);
+        }
+      }
+    } catch {
+      // Fall through to cache/default fallback
+    }
+
+    // Fallback tier 2: localStorage cache
+    try {
+      const cacheRaw = typeof window !== 'undefined' ? window.localStorage.getItem(`tufaful_docs_repolist_v1:${normalizedOwner.toLowerCase()}`) : null;
+      if (cacheRaw) {
+        const parsed = JSON.parse(cacheRaw);
+        if (Array.isArray(parsed?.repos) && parsed.repos.length > 0) {
+          return sortRepositoriesWithPinnedFirst(parsed.repos, normalizedOwner);
+        }
+      }
+    } catch {
+      // Fall through to core default repos
+    }
+
+    // Fallback tier 3: Core default public repositories ensuring tufaful and tufaful.github.io are always available
+    return sortRepositoriesWithPinnedFirst(
+      [
+        { name: normalizedOwner, default_branch: 'main', private: false },
+        { name: `${normalizedOwner}.github.io`, default_branch: 'main', private: false },
+      ],
+      normalizedOwner,
+    );
   });
 }
 
