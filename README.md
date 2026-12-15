@@ -251,6 +251,8 @@ npm run build
 
 Distributed under the **Apache-2.0 License**. See [LICENSE](LICENSE) for details.
 
+Copyright (c) 2026 **Tufaful Ambia** ([@tufaful](https://github.com/tufaful)). All rights reserved.
+
 ---
 
 <div align="center">

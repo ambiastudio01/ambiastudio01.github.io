@@ -2,6 +2,7 @@
   "name": "tufaful-documentation",
   "private": true,
   "version": "1.0.0",
+  "author": "Tufaful Ambia (https://github.com/tufaful)",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
