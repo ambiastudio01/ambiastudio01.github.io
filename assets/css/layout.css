@@ -248,6 +248,36 @@ body.drawer-open {
   }
 }
 
+/* Contextual Header Home Button */
+.header-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 38px;
+  padding: 0 11px;
+  gap: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.header-home-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-hover);
+  color: var(--accent-hover, var(--accent));
+}
+
+.home-btn-label {
+  white-space: nowrap;
+}
+
 /* Header Active Repository Trigger */
 .repo-trigger-btn {
   width: auto;
@@ -1586,6 +1616,16 @@ body.drawer-open {
   .repo-trigger-btn {
     width: 42px;
     height: 42px;
+  }
+
+  .header-home-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+  }
+
+  .header-home-btn .home-btn-label {
+    display: none;
   }
 
   .doc-main {

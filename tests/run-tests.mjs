@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createCacheStore } from '../assets/js/cache.js';
+import { readUrlSourceParams } from '../assets/js/config.js';
 import {
   decodeBase64Utf8,
   fetchReadme,
@@ -96,6 +97,27 @@ await test('Config validation blocks path traversal and invalid owner/repo input
     readmePath: 'README.md',
   });
   assert.equal(badBranch.valid, false);
+});
+
+await test('URL source parser reads query parameters accurately and returns null on empty search', () => {
+  assert.equal(readUrlSourceParams(''), null);
+  assert.equal(readUrlSourceParams('?'), null);
+
+  const parsedRepo = readUrlSourceParams('?repo=Shop-Management-Pro');
+  assert.deepEqual(parsedRepo, {
+    owner: undefined,
+    repository: 'Shop-Management-Pro',
+    branch: undefined,
+    readmePath: undefined,
+  });
+
+  const parsedFull = readUrlSourceParams('?owner=tufaful&repo=MyProject&branch=dev&path=docs/readme.md');
+  assert.deepEqual(parsedFull, {
+    owner: 'tufaful',
+    repository: 'MyProject',
+    branch: 'dev',
+    readmePath: 'docs/readme.md',
+  });
 });
 
 await test('Safe URL validation blocks executable schemes and allows safe protocols', () => {

@@ -132,7 +132,7 @@ export function clearSourceOverride() {
 /**
  * Read optional GitHub source parameters from URL query string (?owner=&repo=&branch=&path=).
  */
-function readUrlSourceParams(search = window.location.search) {
+export function readUrlSourceParams(search = (typeof window !== 'undefined' && window.location ? window.location.search : '')) {
   const params = new URLSearchParams(search);
   const owner = params.get('owner');
   const repository = params.get('repo') || params.get('repository');
@@ -227,12 +227,6 @@ export async function loadSiteConfig() {
   }
 
   if (baseConfig.features.allowRuntimeRepoSwitch) {
-    const saved = getSavedSourceOverride();
-    if (saved) {
-      activeGithub = { ...activeGithub, ...saved };
-      hasOverride = true;
-    }
-
     const fromUrl = readUrlSourceParams();
     if (fromUrl) {
       activeGithub = {
@@ -242,6 +236,9 @@ export async function loadSiteConfig() {
         readmePath: fromUrl.readmePath ?? activeGithub.readmePath,
       };
       hasOverride = true;
+    } else {
+      // Ensure clean URL visits always load the primary profile README
+      clearSourceOverride();
     }
   }
 

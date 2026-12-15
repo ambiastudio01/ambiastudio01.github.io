@@ -5,8 +5,9 @@
 
 import { createCacheStore } from './cache.js';
 import {
+  clearSourceOverride,
   loadSiteConfig,
-  saveSourceOverride,
+  readUrlSourceParams,
 } from './config.js';
 import {
   fetchReadme,
@@ -37,6 +38,8 @@ import {
 async function bootstrap() {
   const dom = {
     brandTitle: document.getElementById('brand-title'),
+    brandLink: document.querySelector('.brand-link'),
+    headerHomeBtn: document.getElementById('header-home-btn'),
     headerRepoLink: document.getElementById('header-repo-link'),
     headerRepoLabel: document.getElementById('header-repo-label'),
     mobileMenuBtn: document.getElementById('mobile-menu-btn'),
@@ -188,7 +191,6 @@ async function bootstrap() {
     getCachedRepos: (owner) => cache.getRepoList(owner),
     setCachedRepos: (owner, repos) => cache.setRepoList(owner, repos),
     onSelectRepository: (repo) => {
-      clearUrlParams();
       switchSource(
         {
           owner: state.baseConfig.github.owner,
@@ -196,25 +198,35 @@ async function bootstrap() {
           branch: repo.defaultBranch || 'main',
           readmePath: 'README.md',
         },
-        { persist: true },
+        { updateUrl: true },
       );
     },
   });
 
-  function clearUrlParams() {
+  function navigateToHome() {
+    clearSourceOverride();
     try {
       const cleanUrl = new URL(window.location.href);
       cleanUrl.search = '';
-      window.history.replaceState(null, '', cleanUrl.toString());
+      cleanUrl.hash = '';
+      window.history.pushState({ github: state.baseConfig.github }, '', cleanUrl.toString());
     } catch {
       // Ignore history API restrictions
     }
+    switchSource(state.baseConfig.github, { updateUrl: false });
   }
 
   function updateSourceLinksAndMeta() {
     const repoUrl = buildGitHubRepoUrl(state.github);
     const fileUrl = buildGitHubFileUrl(state.github);
     const editUrl = buildGitHubEditUrl(state.github);
+
+    const isProfileHome = state.github.owner.toLowerCase() === state.github.repository.toLowerCase() &&
+      (state.github.readmePath || 'README.md').toLowerCase() === 'readme.md';
+
+    if (dom.headerHomeBtn) {
+      dom.headerHomeBtn.hidden = isProfileHome;
+    }
 
     if (dom.headerRepoLink) {
       dom.headerRepoLink.href = repoUrl;
@@ -503,7 +515,7 @@ async function bootstrap() {
           onRetry: () => loadDocumentation({ forceRefresh: true }),
           onUseSuggestedBranch: apiError.suggestedBranch
             ? (suggested) => {
-                switchSource({ ...state.github, branch: suggested }, { persist: true });
+                switchSource({ ...state.github, branch: suggested }, { updateUrl: true });
               }
             : undefined,
           onOpenConfig: () => sourceDialog.open(),
@@ -514,11 +526,36 @@ async function bootstrap() {
     }
   }
 
-  function switchSource(nextGithub, { persist = true } = {}) {
-    if (persist) {
-      saveSourceOverride(nextGithub);
-    }
+  function switchSource(nextGithub, { updateUrl = false } = {}) {
     state.github = { ...nextGithub };
+
+    if (updateUrl) {
+      try {
+        const isHome = nextGithub.owner.toLowerCase() === state.baseConfig.github.owner.toLowerCase() &&
+          nextGithub.repository.toLowerCase() === state.baseConfig.github.repository.toLowerCase();
+        const targetUrl = new URL(window.location.href);
+        if (isHome) {
+          targetUrl.search = '';
+        } else {
+          targetUrl.searchParams.set('repo', nextGithub.repository);
+          if (nextGithub.owner.toLowerCase() !== state.baseConfig.github.owner.toLowerCase()) {
+            targetUrl.searchParams.set('owner', nextGithub.owner);
+          } else {
+            targetUrl.searchParams.delete('owner');
+          }
+          if (nextGithub.branch && nextGithub.branch !== 'main') {
+            targetUrl.searchParams.set('branch', nextGithub.branch);
+          } else {
+            targetUrl.searchParams.delete('branch');
+          }
+        }
+        targetUrl.hash = '';
+        window.history.pushState({ github: { ...nextGithub } }, '', targetUrl.toString());
+      } catch {
+        // Ignore history API restrictions
+      }
+    }
+
     state.markdown = '';
     state.sha = null;
     state.etag = null;
@@ -530,6 +567,23 @@ async function bootstrap() {
     window.scrollTo({ top: 0, behavior: 'auto' });
     loadDocumentation({ forceRefresh: false, background: false });
   }
+
+  // Home button & Brand logo navigation
+  dom.headerHomeBtn?.addEventListener('click', () => {
+    navigateToHome();
+  });
+  dom.brandLink?.addEventListener('click', (event) => {
+    event.preventDefault();
+    navigateToHome();
+  });
+
+  // Browser Back & Forward history navigation (popstate)
+  window.addEventListener('popstate', (event) => {
+    const fromState = event.state?.github;
+    const fromUrl = readUrlSourceParams(window.location.search);
+    const targetGithub = fromState || fromUrl || state.baseConfig.github;
+    switchSource(targetGithub, { updateUrl: false });
+  });
 
   // Manual refresh buttons (desktop header & mobile drawer)
   const triggerManualRefresh = () => {
