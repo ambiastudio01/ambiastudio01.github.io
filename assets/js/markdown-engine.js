@@ -252,6 +252,14 @@ function postProcessHtml(html, githubConfig) {
     }
   });
 
+  // Remove promotional repository sign-off tagline from rendered web view
+  root.querySelectorAll('sub, p, span, small').forEach((el) => {
+    const text = el.textContent || '';
+    if (text.includes('Built with clean code') && (text.includes('explore my repositories') || text.includes('drop a ⭐'))) {
+      el.remove();
+    }
+  });
+
   // Resolve and harden all links
   root.querySelectorAll('a').forEach((anchor) => {
     const rawHref = anchor.getAttribute('href');
@@ -320,6 +328,21 @@ function postProcessHtml(html, githubConfig) {
 }
 
 /**
+ * Strip promotional repository signature from rendered document view to keep web presentation clean.
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripPromotionalSignature(text) {
+  if (typeof text !== 'string') {
+    return '';
+  }
+  return text
+    .replace(/<sub[^>]*>[^<]*Built with clean code[^<]*<\/sub>/gi, '')
+    .replace(/Built with clean code, passion &amp; curiosity — feel free to explore my repositories or drop a ⭐ if you find something useful!?/gi, '')
+    .replace(/Built with clean code, passion & curiosity — feel free to explore my repositories or drop a ⭐ if you find something useful!?/gi, '');
+}
+
+/**
  * Render GitHub README Markdown into sanitized HTML and extract heading metadata.
  * @param {string} markdown
  * @param {{ owner: string, repository: string, branch: string, readmePath?: string }} githubConfig
@@ -327,7 +350,7 @@ function postProcessHtml(html, githubConfig) {
  * @returns {{ html: string, headings: Array<{ id: string, text: string, level: number }>, hasMermaid: boolean, wordCount: number }}
  */
 export function renderMarkdown(markdown, githubConfig, options = {}) {
-  const source = typeof markdown === 'string' ? markdown : '';
+  const source = stripPromotionalSignature(typeof markdown === 'string' ? markdown : '');
   const headings = [];
   const slugCounts = new Map();
   let hasMermaid = false;

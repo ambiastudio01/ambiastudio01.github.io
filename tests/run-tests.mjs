@@ -11,6 +11,7 @@ import {
   createHeadingSlug,
   renderMarkdown,
   replaceEmojiShortcodes,
+  stripPromotionalSignature,
 } from '../assets/js/markdown-engine.js';
 import { buildNavigationTree } from '../assets/js/navigation.js';
 import { searchIndex } from '../assets/js/search.js';
@@ -226,6 +227,24 @@ await test('Markdown renderer neutralizes dangerous link and image schemes', () 
   const cfg = { owner: 'tufaful', repository: 'demo', branch: 'main', readmePath: 'README.md' };
   const rendered = renderMarkdown(malicious, cfg);
   assert.equal(rendered.html.includes('javascript:'), false);
+});
+
+await test('Markdown renderer strips promotional sign-off line from rendered output without altering earlier sub tags', () => {
+  const sampleWithSig = [
+    '# Profile',
+    '<sub>Kotlin 2.0</sub>',
+    '## Tech Stack',
+    '<sub>IndexedDB & Firebase</sub>',
+    '## Connect',
+    '<sub>Built with clean code, passion &amp; curiosity — feel free to explore my repositories or drop a ⭐ if you find something useful!</sub>',
+  ].join('\n\n');
+  const cfg = { owner: 'tufaful', repository: 'tufaful', branch: 'main', readmePath: 'README.md' };
+  const rendered = renderMarkdown(sampleWithSig, cfg);
+  assert.equal(rendered.html.includes('Built with clean code'), false);
+  assert.equal(rendered.html.includes('explore my repositories'), false);
+  assert.equal(rendered.html.includes('Kotlin 2.0'), true);
+  assert.equal(rendered.html.includes('IndexedDB'), true);
+  assert.equal(rendered.headings.length, 3);
 });
 
 // 5. Cache Store & Offline Fallback

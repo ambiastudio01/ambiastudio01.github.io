@@ -78,6 +78,7 @@ async function bootstrap() {
     tocReadTimeEl: document.getElementById('toc-read-time'),
     tocEditLink: document.getElementById('toc-edit-link'),
 
+    footerAuthorLink: document.getElementById('footer-author-link'),
     footerRepoLink: document.getElementById('footer-repo-link'),
     footerSourceLink: document.getElementById('footer-source-link'),
     footerUpdatedEl: document.getElementById('footer-updated'),
@@ -242,6 +243,10 @@ async function bootstrap() {
     if (dom.tocEditLink) {
       dom.tocEditLink.href = editUrl;
     }
+    if (dom.footerAuthorLink) {
+      dom.footerAuthorLink.href = `https://github.com/${encodeURIComponent(state.github.owner)}`;
+      dom.footerAuthorLink.textContent = `@${state.github.owner}`;
+    }
     if (dom.footerRepoLink) {
       dom.footerRepoLink.href = repoUrl;
       dom.footerRepoLink.textContent = `${state.github.owner}/${state.github.repository}`;
@@ -288,7 +293,9 @@ async function bootstrap() {
 
     dom.skeletonEl.hidden = true;
     dom.errorEl.hidden = true;
-    dom.docHeaderEl.hidden = false;
+    if (dom.docHeaderEl) {
+      dom.docHeaderEl.hidden = false;
+    }
     dom.articleEl.hidden = false;
 
     // Sanitized HTML produced by renderMarkdown (DOMPurify strict profile)
@@ -365,7 +372,9 @@ async function bootstrap() {
       dom.skeletonEl.hidden = false;
       dom.errorEl.hidden = true;
       dom.articleEl.hidden = true;
-      dom.docHeaderEl.hidden = true;
+      if (dom.docHeaderEl) {
+        dom.docHeaderEl.hidden = true;
+      }
     }
 
     // Offline guard: serve cached version with gentle notice
@@ -479,7 +488,9 @@ async function bootstrap() {
       } else {
         dom.skeletonEl.hidden = true;
         dom.articleEl.hidden = true;
-        dom.docHeaderEl.hidden = true;
+        if (dom.docHeaderEl) {
+          dom.docHeaderEl.hidden = true;
+        }
 
         const titleByCode = {
           INVALID_CONFIG: 'Invalid GitHub source configuration',

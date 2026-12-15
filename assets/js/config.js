@@ -172,6 +172,25 @@ function detectGithubOwnerFromHostname() {
 }
 
 /**
+ * Detect optional repository name from GitHub Pages subpath (e.g. username.github.io/my-project/).
+ */
+function detectGithubRepositoryFromPath() {
+  if (typeof window === 'undefined' || !window.location) {
+    return null;
+  }
+  const segments = window.location.pathname
+    .split('/')
+    .filter((s) => s && s !== 'index.html' && s !== '404.html');
+  if (segments.length > 0) {
+    const candidate = segments[0];
+    if (/^[a-zA-Z0-9._-]+$/.test(candidate) && candidate.toLowerCase() !== 'tufaful.github.io') {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/**
  * Load site configuration from ./config/site.config.json and merge runtime overrides.
  */
 export async function loadSiteConfig() {
@@ -194,9 +213,17 @@ export async function loadSiteConfig() {
 
   // Auto-detect GitHub owner from GitHub Pages hostname if config is still default
   const detectedOwner = detectGithubOwnerFromHostname();
+  const detectedRepo = detectGithubRepositoryFromPath();
+
   if (detectedOwner && activeGithub.owner === 'tufaful') {
     activeGithub.owner = detectedOwner;
-    activeGithub.repository = detectedOwner;
+    activeGithub.repository = detectedRepo || detectedOwner;
+    if (baseConfig.siteTitle === DEFAULT_CONFIG.siteTitle) {
+      baseConfig.siteTitle = `${detectedOwner} Documentation`;
+    }
+    if (baseConfig.siteUrl === DEFAULT_CONFIG.siteUrl) {
+      baseConfig.siteUrl = `https://${detectedOwner}.github.io/`;
+    }
   }
 
   if (baseConfig.features.allowRuntimeRepoSwitch) {

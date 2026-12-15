@@ -54,7 +54,14 @@ Want to showcase your own GitHub profile and repositories using this GitBook eng
 2. Do not initialize with a README (keep it completely empty).
 
 ### Step 2: Copy or Fork the Code
-Clone this repository and push all files into your new `yourusername.github.io` repository:
+You can either Fork directly or clone into your repository:
+
+**Option A (GitHub Fork):**
+1. Click the **Fork** button at the top right of this repository.
+2. Set the repository name to **`yourusername.github.io`** and create the fork.
+3. Go to the **Actions** tab and click **"I understand my workflows, go ahead and enable them"**.
+
+**Option B (Git CLI):**
 ```bash
 git clone https://github.com/tufaful/tufaful.github.io.git
 cd tufaful.github.io
@@ -65,9 +72,9 @@ git push -u origin main
 ### Step 3: Enable GitHub Pages via Actions
 1. Open your repository on GitHub and navigate to **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Pushing to `main` will automatically trigger the deployment workflow, test the build, and publish your site.
+3. Under **Actions**, run the deployment workflow (or push any commit to `main`).
 
-🎉 **That's it!** Visit `https://yourusername.github.io/` to see your professional documentation portal live. The app automatically detects your username and renders your profile README.
+🎉 **That's it!** Visit `https://yourusername.github.io/` to see your professional documentation portal live. The engine automatically detects your username, adapts the site title and footer attribution, and renders your profile README without requiring any code edits!
 
 ---
 
@@ -173,3 +180,12 @@ npm run build
 ## 📜 License
 
 Distributed under the **Apache-2.0 License**. See [LICENSE](LICENSE) for details.
+
+---
+
+<div align="center">
+
+<sub>Built with clean code, passion &amp; curiosity — feel free to explore my repositories or drop a ⭐ if you find something useful!</sub>
+
+</div>
+
