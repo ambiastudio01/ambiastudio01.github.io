@@ -243,10 +243,6 @@ async function bootstrap() {
     if (dom.tocEditLink) {
       dom.tocEditLink.href = editUrl;
     }
-    if (dom.footerAuthorLink) {
-      dom.footerAuthorLink.href = `https://github.com/${encodeURIComponent(state.github.owner)}`;
-      dom.footerAuthorLink.textContent = `@${state.github.owner}`;
-    }
     if (dom.footerRepoLink) {
       dom.footerRepoLink.href = repoUrl;
       dom.footerRepoLink.textContent = `${state.github.owner}/${state.github.repository}`;
