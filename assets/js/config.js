@@ -152,42 +152,37 @@ export function readUrlSourceParams(search = (typeof window !== 'undefined' && w
 }
 
 /**
- * Detect GitHub owner/username automatically from GitHub Pages hostname (e.g. username.github.io).
+ * Detect GitHub owner and optional repository from GitHub Pages URL parts.
  */
-function detectGithubOwnerFromHostname() {
-  if (typeof window === 'undefined' || !window.location) {
+export function detectGitHubSourceFromLocation(hostname = '', pathname = '/') {
+  const host = String(hostname || '').toLowerCase();
+  if (!host.endsWith('.github.io')) {
     return null;
   }
-  const hostname = window.location.hostname.toLowerCase();
-  if (hostname.endsWith('.github.io')) {
-    const parts = hostname.split('.');
-    if (parts.length >= 3) {
-      const sub = parts[0];
-      if (sub && sub !== 'www' && sub !== 'pages') {
-        return sub;
-      }
-    }
-  }
-  return null;
-}
 
-/**
- * Detect optional repository name from GitHub Pages subpath (e.g. username.github.io/my-project/).
- */
-function detectGithubRepositoryFromPath() {
-  if (typeof window === 'undefined' || !window.location) {
+  const parts = host.split('.');
+  const owner = parts.length >= 3 ? parts[0] : '';
+  if (!owner || owner === 'www' || owner === 'pages') {
     return null;
   }
-  const segments = window.location.pathname
+
+  let repository = owner;
+  const segments = String(pathname || '/')
     .split('/')
     .filter((s) => s && s !== 'index.html' && s !== '404.html');
+
   if (segments.length > 0) {
     const candidate = segments[0];
-    if (/^[a-zA-Z0-9._-]+$/.test(candidate) && candidate.toLowerCase() !== 'tufaful.github.io') {
-      return candidate;
+    if (
+      /^[a-zA-Z0-9._-]+$/.test(candidate) &&
+      candidate.toLowerCase() !== `${owner}.github.io` &&
+      candidate.toLowerCase() !== 'tufaful.github.io'
+    ) {
+      repository = candidate;
     }
   }
-  return null;
+
+  return { owner, repository };
 }
 
 /**
@@ -208,23 +203,30 @@ export async function loadSiteConfig() {
   }
 
   const baseConfig = mergeConfig(DEFAULT_CONFIG, fileConfig);
-  let activeGithub = { ...baseConfig.github };
-  let hasOverride = false;
 
   // Auto-detect GitHub owner from GitHub Pages hostname if config is still default
-  const detectedOwner = detectGithubOwnerFromHostname();
-  const detectedRepo = detectGithubRepositoryFromPath();
-
-  if (detectedOwner && activeGithub.owner === 'tufaful') {
-    activeGithub.owner = detectedOwner;
-    activeGithub.repository = detectedRepo || detectedOwner;
-    if (baseConfig.siteTitle === DEFAULT_CONFIG.siteTitle) {
-      baseConfig.siteTitle = `${detectedOwner} Documentation`;
-    }
-    if (baseConfig.siteUrl === DEFAULT_CONFIG.siteUrl) {
-      baseConfig.siteUrl = `https://${detectedOwner}.github.io/`;
+  if (typeof window !== 'undefined' && window.location && baseConfig.github.owner === 'tufaful') {
+    const detected = detectGitHubSourceFromLocation(
+      window.location.hostname,
+      window.location.pathname,
+    );
+    if (detected && detected.owner !== 'tufaful') {
+      baseConfig.github = {
+        ...baseConfig.github,
+        owner: detected.owner,
+        repository: detected.repository,
+      };
+      if (baseConfig.siteTitle === DEFAULT_CONFIG.siteTitle) {
+        baseConfig.siteTitle = `${detected.owner} Documentation`;
+      }
+      if (baseConfig.siteUrl === DEFAULT_CONFIG.siteUrl) {
+        baseConfig.siteUrl = `https://${detected.owner}.github.io/`;
+      }
     }
   }
+
+  let activeGithub = { ...baseConfig.github };
+  let hasOverride = false;
 
   if (baseConfig.features.allowRuntimeRepoSwitch) {
     const fromUrl = readUrlSourceParams();

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "author": "Tufaful Ambia (https://github.com/tufaful)",
-  "license": "Apache-2.0",
+  "license": "GPL-3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

@@ -3,13 +3,13 @@
 <div align="center">
 
 [![GitHub Pages Deployment](https://github.com/tufaful/tufaful.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/tufaful/tufaful.github.io/actions/workflows/deploy.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Vanilla JS ES Modules](https://img.shields.io/badge/Tech-Vanilla%20ES%20Modules-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![GitBook Inspired](https://img.shields.io/badge/Design-GitBook%20Inspired-purple.svg)](https://gitbook.com)
 
 A lightning-fast, zero-backend, GitBook-inspired **Dynamic GitHub README Documentation Website** designed to transform your GitHub profile README into a beautifully organized, professional main portfolio home page on **GitHub Pages**.
 
-[Live Demo](https://tufaful.github.io/) · [Report Bug / Request Feature](https://github.com/tufaful/tufaful.github.io/issues)
+[Live Demo](https://tufaful.github.io/) · [Installation Guide](INSTALL.md) · [Report Bug / Request Feature](https://github.com/tufaful/tufaful.github.io/issues)
 
 </div>
 
@@ -19,7 +19,7 @@ A lightning-fast, zero-backend, GitBook-inspired **Dynamic GitHub README Documen
 
 This repository is a fully self-contained, production-ready documentation engine that elegantly structures and showcases your GitHub profile README (`username/username`) as your main portfolio web page with a professional 3-column GitBook layout.
 
-Best of all: **Anyone can fork this repository, deploy it to `yourusername.github.io`, and instantly display their GitHub profile README as a polished portfolio website in under 1 minute with zero code modifications!**
+Best of all: **Anyone can fork this repository, deploy it to `yourusername.github.io`, and instantly display their GitHub profile README as a polished portfolio website in under 1 minute with zero code modifications!** See the [Installation Guide](INSTALL.md) for step-by-step instructions.
 
 ---
 
@@ -45,163 +45,9 @@ Best of all: **Anyone can fork this repository, deploy it to `yourusername.githu
 
 ---
 
-## 🚀 Quick Setup: Deploy Your Own Profile Website in 1 Minute
+## 📦 Installation & Deployment
 
-Want to turn your GitHub profile and repositories into a stunning, professional GitBook-style documentation portal? Follow these simple step-by-step instructions:
-
----
-
-### Step 1: Create Your GitHub Repository
-1. Log in to [GitHub](https://github.com) and click the **`+`** icon in the top-right corner, then select **New repository**.
-2. Name your repository **`yourusername.github.io`** (replace `yourusername` with your exact GitHub username).
-3. Set the repository visibility to **Public**.
-4. **Important:** Leave all checkboxes unchecked (do **not** add a README, license, or .gitignore). Click **Create repository**.
-
----
-
-### Step 2: Copy the Project Files (Choose A or B)
-
-#### Method A: Direct GitHub Fork (Fastest & Easiest)
-1. Click the **Fork** button at the top right of this repository.
-2. In the repository name field, make sure it is named **`yourusername.github.io`**.
-3. Click **Create fork**.
-4. Go to the **Actions** tab of your new repository and click the green button **"I understand my workflows, go ahead and enable them"**.
-
-#### Method B: Local Git Clone & Push
-If you prefer using your terminal or command line:
-```bash
-# 1. Clone this repository
-git clone https://github.com/tufaful/tufaful.github.io.git
-cd tufaful.github.io
-
-# 2. Point remote to your new repository
-git remote set-url origin https://github.com/yourusername/yourusername.github.io.git
-
-# 3. Push all files to your main branch
-git push -u origin main
-```
-
----
-
-### Step 3: Customize Site Configuration (`site.config.json`)
-Open **`/config/site.config.json`** in your repository and update it with your personal details and GitHub handle:
-
-```json
-{
-  "siteTitle": "Your Name Documentation",
-  "siteDescription": "Dynamic GitHub README documentation portal",
-  "siteUrl": "https://yourusername.github.io/",
-  "defaultTheme": "system",
-  "github": {
-    "owner": "yourusername",
-    "repository": "yourusername",
-    "branch": "main",
-    "readmePath": "README.md"
-  },
-  "refresh": {
-    "enabled": true,
-    "intervalMs": 300000
-  },
-  "cache": {
-    "ttlMs": 300000,
-    "maxOfflineAgeMs": 604800000
-  },
-  "features": {
-    "allowRuntimeRepoSwitch": true,
-    "enableMermaid": true,
-    "showLastUpdated": true
-  }
-}
-```
-*(Make sure to commit and push any changes made to `site.config.json`)*.
-
----
-
-### Step 4: Enable GitHub Pages & Deploy
-1. Go to your repository on GitHub and click on the **Settings** tab at the top.
-2. In the left sidebar, click on **Pages**.
-3. Under the **Build and deployment** section, look for **Source** and change it from *Deploy from a branch* to **GitHub Actions**.
-4. To trigger your automated build and deploy:
-   - Go to the **Actions** tab, select the deployment workflow on the left, and click **Run workflow** -> **Run workflow**. 
-   - Alternatively, make any small edit or commit to your `main` branch.
-
----
-
-### 🎉 You Are Done!
-Open your browser and visit:
-👉 **`https://yourusername.github.io/`**
-
-Your professional profile documentation site is now live! The engine automatically renders your profile `README.md`, adds live repository switching, and displays your pinned projects.
-
----
-
-## ⚙️ Advanced Configuration (`site.config.json`)
-
-You can customize site behavior, themes, cache TTL, and default repositories without modifying any core engine code by editing **`/config/site.config.json`**:
-
-```json
-{
-  "siteTitle": "Your Name Documentation",
-  "siteDescription": "Dynamic GitHub README documentation portal",
-  "siteUrl": "https://yourusername.github.io/",
-  "defaultTheme": "system",
-  "github": {
-    "owner": "yourusername",
-    "repository": "yourusername",
-    "branch": "main",
-    "readmePath": "README.md"
-  },
-  "refresh": {
-    "enabled": true,
-    "intervalMs": 300000
-  },
-  "cache": {
-    "ttlMs": 300000,
-    "maxOfflineAgeMs": 604800000
-  },
-  "features": {
-    "allowRuntimeRepoSwitch": true,
-    "enableMermaid": true,
-    "showLastUpdated": true
-  }
-}
-```
-
-### 📋 Configuration Property Guide
-* **`siteTitle`**: The browser title suffix and heading branding.
-* **`siteDescription`**: Meta description used for SEO and OpenGraph cards.
-* **`siteUrl`**: Canonical URL of your deployed site.
-* **`defaultTheme`**: Initial color theme (`"light"`, `"dark"`, or `"system"`).
-* **`github.owner` / `repository` / `branch` / `readmePath`**: Default GitHub target loaded when visitors arrive.
-* **`refresh.intervalMs`**: Background sync check interval in milliseconds (default: 5 minutes).
-* **`cache.ttlMs`**: Client-side localStorage cache expiration time.
-* **`features.allowRuntimeRepoSwitch`**: Enables the interactive repository selector in the header and sidebar.
-* **`features.enableMermaid`**: Renders Mermaid diagrams securely.
-* **`features.showLastUpdated`**: Displays the last sync timestamp in the footer.
-
-### 🔗 Dynamic Runtime Query Parameters
-You can also deep-link or override any repository, branch, or file path at runtime using URL query parameters without touching configuration files:
-```text
-https://yourusername.github.io/?owner=yourusername&repo=ProjectName&branch=main&path=README.md
-```
-
----
-
-## 🛠️ Local Development & Testing
-
-```bash
-# Install dependencies
-npm install
-
-# Run local development server on port 3000
-npm run dev
-
-# Run automated verification test suite (unit + live GitHub API checks)
-npm test
-
-# Build static production bundle into dist/
-npm run build
-```
+Step-by-step GitHub Pages deployment, fork instructions, advanced configuration (`site.config.json`), local development, and security/performance details are available in **[INSTALL.md](INSTALL.md)**.
 
 ---
 
@@ -229,8 +75,10 @@ npm run build
 │       ├── search.js               # Client-side search engine & accessible search modal
 │       ├── theme.js                # Light / Dark / System theme engine
 │       └── ui.js                   # Copy buttons, image fallbacks, notices & repository picker
+├── INSTALL.md                      # Step-by-step GitHub Pages & local setup guide
+├── LICENSE                         # GNU General Public License v3.0
 ├── tests/
-│   └── run-tests.mjs               # Automated test suite (22/22 verification tests)
+│   └── run-tests.mjs               # Automated test suite (25/25 verification tests)
 └── .github/
     └── workflows/
         └── deploy.yml              # Automated GitHub Pages deployment workflow
@@ -238,20 +86,11 @@ npm run build
 
 ---
 
-## 🛡️ Security & Performance
-
-- **🔒 Strict Content Security Policy (CSP)**: Blocks inline script execution and unauthorized external domains.
-- **🧼 Strict DOM Sanitization**: All incoming Markdown content is sanitized using **DOMPurify** with a strict profile preventing XSS injection.
-- **⚡ Zero Vulnerabilities**: Regularly audited dependencies with zero vulnerabilities.
-- **📱 Mobile-First Ergonomics**: Designed for 320px smartphones up to 4K widescreen displays with smooth 60fps scrolling and touch-optimized navigation drawers.
-
----
-
 ## 📜 License
 
-Distributed under the **Apache-2.0 License**. See [LICENSE](LICENSE) for details.
+Distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for details.
 
-Copyright (c) 2026 **Tufaful Ambia** ([@tufaful](https://github.com/tufaful)). All rights reserved.
+Copyright (c) 2026 **Tufaful Ambia** ([@tufaful](https://github.com/tufaful)).
 
 ---
 

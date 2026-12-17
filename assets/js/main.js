@@ -221,8 +221,11 @@ async function bootstrap() {
     const fileUrl = buildGitHubFileUrl(state.github);
     const editUrl = buildGitHubEditUrl(state.github);
 
-    const isProfileHome = state.github.owner.toLowerCase() === state.github.repository.toLowerCase() &&
-      (state.github.readmePath || 'README.md').toLowerCase() === 'readme.md';
+    const isProfileHome =
+      state.github.owner.toLowerCase() === state.baseConfig.github.owner.toLowerCase() &&
+      state.github.repository.toLowerCase() === state.baseConfig.github.repository.toLowerCase() &&
+      (state.github.readmePath || 'README.md').toLowerCase() ===
+        (state.baseConfig.github.readmePath || 'README.md').toLowerCase();
 
     if (dom.headerHomeBtn) {
       dom.headerHomeBtn.hidden = isProfileHome;

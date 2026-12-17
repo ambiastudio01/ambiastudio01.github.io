@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createCacheStore } from '../assets/js/cache.js';
-import { readUrlSourceParams } from '../assets/js/config.js';
+import { detectGitHubSourceFromLocation, readUrlSourceParams } from '../assets/js/config.js';
 import {
   decodeBase64Utf8,
   fetchReadme,
@@ -118,6 +118,22 @@ await test('URL source parser reads query parameters accurately and returns null
     branch: 'dev',
     readmePath: 'docs/readme.md',
   });
+});
+
+await test('GitHub Pages auto-detection resolves forked owner and optional project subpath', () => {
+  assert.deepEqual(detectGitHubSourceFromLocation('alice.github.io', '/'), {
+    owner: 'alice',
+    repository: 'alice',
+  });
+  assert.deepEqual(detectGitHubSourceFromLocation('alice.github.io', '/alice.github.io/'), {
+    owner: 'alice',
+    repository: 'alice',
+  });
+  assert.deepEqual(detectGitHubSourceFromLocation('alice.github.io', '/my-docs/'), {
+    owner: 'alice',
+    repository: 'my-docs',
+  });
+  assert.equal(detectGitHubSourceFromLocation('localhost', '/'), null);
 });
 
 await test('Safe URL validation blocks executable schemes and allows safe protocols', () => {
