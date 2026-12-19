@@ -4,12 +4,23 @@ import { GITHUB_OWNER } from '../utils/githubApi';
 
 interface TopBarProps {
   displayName: string;
+  onNavigateProjects: () => void;
   onNavigateProfile: () => void;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ displayName, onNavigateProfile }) => {
+export const TopBar: React.FC<TopBarProps> = ({
+  displayName,
+  onNavigateProjects,
+  onNavigateProfile,
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const profileUrl = `https://github.com/${encodeURIComponent(GITHUB_OWNER)}`;
+
+  const handleProjectsClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    onNavigateProjects();
+  };
 
   const handleProfileClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -30,6 +41,7 @@ export const TopBar: React.FC<TopBarProps> = ({ displayName, onNavigateProfile }
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
           <a
             href="#projects"
+            onClick={handleProjectsClick}
             className="shrink-0 whitespace-nowrap text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
           >
             Projects
@@ -86,7 +98,7 @@ export const TopBar: React.FC<TopBarProps> = ({ displayName, onNavigateProfile }
           <div className="flex flex-col gap-3">
             <a
               href="#projects"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={handleProjectsClick}
               className="py-1 text-sm font-medium text-zinc-700 dark:text-zinc-300"
             >
               Projects

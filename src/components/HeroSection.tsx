@@ -7,6 +7,7 @@ import { safeExternalUrl } from '../utils/githubLogic';
 
 interface HeroSectionProps {
   profile: GitHubProfile | null;
+  onExploreProjects?: () => void;
 }
 
 function formatEditorialBio(rawBio: string | null | undefined): string {
@@ -18,7 +19,7 @@ function formatEditorialBio(rawBio: string | null | undefined): string {
   return trimmed.replace(/\s*\|\s*/g, ' · ');
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ profile }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ profile, onExploreProjects }) => {
   const [imageFailed, setImageFailed] = useState(false);
 
   const bioText = formatEditorialBio(profile?.bio);
@@ -56,6 +57,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ profile }) => {
         <div className="flex shrink-0 flex-wrap items-center gap-5 lg:pb-1">
           <a
             href="#projects"
+            onClick={(event) => {
+              if (onExploreProjects) {
+                event.preventDefault();
+                onExploreProjects();
+              }
+            }}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-sm font-medium whitespace-nowrap text-zinc-50 transition-colors duration-150 hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-blue-500 dark:hover:text-white"
           >
             <span>Explore Projects</span>

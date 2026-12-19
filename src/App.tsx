@@ -173,6 +173,12 @@ export function App() {
     }
   }, []);
 
+  const handleNavigateProjects = useCallback(() => {
+    setViewMode('bento');
+    const target = document.getElementById('projects');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
   const handleNavigateProfile = useCallback(() => {
     setViewMode('readme');
     const target = document.getElementById('projects');
@@ -201,10 +207,14 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-zinc-950 dark:text-zinc-100">
-      <TopBar displayName={displayName} onNavigateProfile={handleNavigateProfile} />
+      <TopBar
+        displayName={displayName}
+        onNavigateProjects={handleNavigateProjects}
+        onNavigateProfile={handleNavigateProfile}
+      />
 
       <main>
-        <HeroSection profile={snapshot?.profile ?? null} />
+        <HeroSection profile={snapshot?.profile ?? null} onExploreProjects={handleNavigateProjects} />
 
         <ProjectBento
           repos={eligibleRepos}
