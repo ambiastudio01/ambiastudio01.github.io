@@ -1,9 +1,8 @@
-name: Deploy Tufaful Documentation to GitHub Pages
+name: Deploy Portfolio to GitHub Pages
 
 on:
   push:
-    branches:
-      - main
+    branches: ['main']
   workflow_dispatch:
 
 permissions:
@@ -25,35 +24,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22'
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: npm install --legacy-peer-deps
 
-      - name: Run automated verification tests
-        run: npm test -- --offline
-
-      - name: Build static production bundle
+      - name: Build static portfolio
+        env:
+          VITE_GITHUB_OWNER: ${{ github.repository_owner }}
         run: npm run build
 
-      - name: Verify GitHub Pages artifacts
-        run: |
-          test -f dist/index.html
-          test -f dist/404.html
-          test -f dist/.nojekyll
-          test -f dist/robots.txt
-          test -f dist/manifest.webmanifest
-          test -f dist/config/site.config.json
-
-      - name: Configure GitHub Pages
+      - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload static artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

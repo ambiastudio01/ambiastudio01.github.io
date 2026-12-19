@@ -1,102 +1,181 @@
-# 🚀 Dynamic GitHub README Documentation Website
+# MD Tufaful Ambia — Developer Portfolio (`tufaful.github.io`)
 
 <div align="center">
 
 [![GitHub Pages Deployment](https://github.com/tufaful/tufaful.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/tufaful/tufaful.github.io/actions/workflows/deploy.yml)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Vanilla JS ES Modules](https://img.shields.io/badge/Tech-Vanilla%20ES%20Modules-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
-[![GitBook Inspired](https://img.shields.io/badge/Design-GitBook%20Inspired-purple.svg)](https://gitbook.com)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-A lightning-fast, zero-backend, GitBook-inspired **Dynamic GitHub README Documentation Website** designed to transform your GitHub profile README into a beautifully organized, professional main portfolio home page on **GitHub Pages**.
+A modern, GitHub-synced engineering portfolio built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS** — showcasing offline-first Android applications, retail ERP systems, and full-stack web projects directly from live GitHub data.
 
-[Live Demo](https://tufaful.github.io/) · [Installation Guide](INSTALL.md) · [Report Bug / Request Feature](https://github.com/tufaful/tufaful.github.io/issues)
+[Live Site](https://tufaful.github.io/) · [GitHub Profile](https://github.com/tufaful) · [Report Issue](https://github.com/tufaful/tufaful.github.io/issues)
 
 </div>
 
 ---
 
-## ✨ Overview
+## Overview
 
-This repository is a fully self-contained, production-ready documentation engine that elegantly structures and showcases your GitHub profile README (`username/username`) as your main portfolio web page with a professional 3-column GitBook layout.
-
-Best of all: **Anyone can fork this repository, deploy it to `yourusername.github.io`, and instantly display their GitHub profile README as a polished portfolio website in under 1 minute with zero code modifications!** See the [Installation Guide](INSTALL.md) for step-by-step instructions.
+`tufaful.github.io` is a static single-page portfolio that automatically pulls profile metadata, public repositories, language byte breakdowns, releases, commits, and recent activity from the GitHub REST API and `raw.githubusercontent.com`. It deploys to **GitHub Pages** with zero backend server required.
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-- **⚡ Zero Framework Runtime**: Built entirely with pure HTML5, CSS3, and Vanilla JavaScript ES Modules (zero React, Vue, Angular, or Node.js backend runtime required). Bundled efficiently via Vite into static files ready for GitHub Pages.
-- **🪄 Auto-Profile Detection**: Automatically detects the GitHub owner/username from your `.github.io` domain name (`username.github.io`), instantly loading your profile README and repositories out of the box.
-- **🗂️ Dynamic Repository Picker**: One-click repository switcher in the header and sidebar that dynamically fetches all public repositories under your account, automatically pinning your profile repository (`username`) first and auto-discovering newly published public repositories.
-- **🐙 Full GitHub-Flavored Markdown (GFM)**:
-  - H1–H6 headings with anchor links and GitHub double-hyphen slug fallback (`#libraries--tech-stack`).
-  - GitHub-style Alerts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
-  - Syntax highlighting via **Highlight.js** with instant **Copy** buttons.
-  - **Mermaid diagrams** rendered securely with strict security isolation.
-  - Responsive tables, task lists, emoji shortcodes (`:rocket:`, `:sparkles:`, etc.), and HTML alignment support (`align="center"`).
-- **🖥️ Three-Column GitBook UI**:
-  - **Left Sidebar**: Collapsible hierarchical navigation tree generated from headings.
-  - **Center Pane**: Centered reading pane with top reading progress bar, non-blocking status notices, and Previous/Next section pagination.
-  - **Right Sidebar**: Sticky "On this page" Table of Contents with active scroll-spy, reading time estimate, and "Edit this page on GitHub" link.
-  - **Mobile Drawer**: Fully responsive touch-friendly navigation drawer with a mobile utility footer (Refresh, GitHub link, and single-tap theme switcher).
-- **🔍 Keyboard-Accessible Search**: Instant documentation search (`Ctrl+K` / `⌘K` / `/`) indexing all headings and paragraphs with highlighted term snippets and jump-to-heading navigation.
-- **🌓 Persistent Theme Engine**: Light, Dark, and System theme modes with automatic OS preference synchronization and WCAG AA contrast compliance.
-- **🛡️ Resilient Caching & Offline Fallback**: 5-minute background refresh, conditional HTTP requests (`304 Not Modified` via ETag/SHA comparison), `localStorage` caching, and offline fallback that preserves working documentation when GitHub API requests are temporarily unreachable.
+- **Zero-Config Owner Auto-Detection**:
+  - Fork or copy this repository to `<username>.github.io` and deploy with **zero code changes**.
+  - Resolves the active GitHub account automatically in priority order: `?owner=<user>` / `?user=<user>` query param → `<username>.github.io` hostname → `VITE_GITHUB_OWNER` build env (auto-injected by GitHub Actions `${{ github.repository_owner }}`, covering custom domains) → default `tufaful` fallback for local dev.
+- **Dynamic Project Bento Grid**:
+  - Automatically fetches public repositories for the detected GitHub owner, filtering out forks, archived/disabled repos, the profile repository, scratch/test repos, and entries with short descriptions (`< 10` characters).
+  - Adaptive asymmetric Bento layout that adjusts cleanly to repository count and active filters.
+- **Instant Search, Multi-Language Filtering & Sorting**:
+  - Keyboard-accessible search (`Ctrl+K` / `⌘K`) matching repository name, description, primary and secondary languages, and topics.
+  - Language filter tabs aggregated from GitHub per-repository language byte counts (with primary-language fallback).
+  - Sort by **Most starred**, **Recently updated**, or **Alphabetical**.
+- **Interactive Repository Inspector Modal**:
+  - Shareable deep-link URLs via hash routing (`#/repo/<name>`) with browser back-button support and `Escape` to close.
+  - Full color-coded language breakdown bar plus star/fork counts, last updated date, Live Demo link, and GitHub link.
+  - Three tabs: **README** (fetched live from `raw.githubusercontent.com` with `main`/`master` fallback), **Releases & APKs** (with asset sizes, download counts, and direct links), and **Recent Commits**.
+- **Bento Grid / Profile README Switcher**:
+  - Toggle between the interactive project grid and the live rendered `<owner>/<owner>` profile `README.md`.
+  - GitHub-Flavored Markdown (GFM) parsed via **marked** and sanitized with **DOMPurify**, with relative image/link resolution and GitHub-compatible heading anchor IDs.
+- **Recent Public Activity Feed**:
+  - Chronological timeline of the latest published releases, newly created repositories, and code pushes (deduplicated per repository, event type, and day).
+- **Resilient Caching & Offline Fallback**:
+  - 30-minute `localStorage` caches (plus in-memory caches) for portfolio snapshot, aggregated languages, and per-repo details.
+  - Handles partial API responses and HTTP 403/429 rate limits gracefully with reset countdowns and a bundled offline snapshot (`src/data/fallbackSnapshot.ts`).
+  - Live README reads go through `raw.githubusercontent.com`, avoiding GitHub's 60 req/hr unauthenticated REST API limit.
+- **Dark / Light Theme & Accessibility**:
+  - Persistent Dark (default) and Light modes stored in `localStorage`.
+  - Semantic HTML, keyboard navigation, responsive mobile drawer, and `prefers-reduced-motion` support.
+- **Automated README Updater Script & Workflow**:
+  - Includes `scripts/update-readme.mjs`, `scripts/update-readme-core.mjs`, and `.github/workflows/update-readme.yml` (scheduled every 6 hours + manual trigger) to update marker-delimited sections (`AUTO-PROJECTS`, `AUTO-ACTIVITY`, `AUTO-UPDATED`) from live GitHub data.
 
 ---
 
-## 📦 Installation & Deployment
+## Tech Stack
 
-Step-by-step GitHub Pages deployment, fork instructions, advanced configuration (`site.config.json`), local development, and security/performance details are available in **[INSTALL.md](INSTALL.md)**.
+| Layer | Technology |
+| --- | --- |
+| UI & Framework | React 19, TypeScript 7 |
+| Styling & Typography | Tailwind CSS v4 (`@tailwindcss/vite`), Bricolage Grotesque, Plus Jakarta Sans, IBM Plex Mono |
+| Icons | Lucide React |
+| Markdown & Security | `marked`, `DOMPurify` |
+| Build & Hosting | Vite 8, GitHub Actions, GitHub Pages |
 
 ---
 
-## 📂 Project Structure
+## Getting Started
+
+### Prerequisites
+
+- **Node.js 22+** (matching the GitHub Actions workflow)
+- **npm**
+
+### Local Development
+
+```bash
+# Install dependencies
+npm install --legacy-peer-deps
+
+# Start the development server on http://localhost:3000
+npm run dev
+```
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server on port `3000` (`0.0.0.0`) |
+| `npm run build` | Build static production bundle into `dist/` (writes `.nojekyll` and copies `src/assets`) |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
+| `node --test scripts/update-readme-core.test.mjs` | Run unit tests for the README updater core logic |
+| `npx tsx --test src/utils/githubOwner.test.ts` | Run unit tests for dynamic GitHub owner auto-detection |
+| `npx tsx --test src/utils/githubLogic.test.ts` | Run unit tests for repository filtering, sorting, language aggregation, and formatting |
+
+### Zero-Config Auto-Detection
+
+No manual edits are required when deploying a fork or copy. The active GitHub owner is resolved in this order:
+
+1. **URL query override** — `?owner=<username>` or `?user=<username>` (validated against GitHub username rules)
+2. **Hostname detection** — automatically extracts `<username>` from `<username>.github.io`
+3. **Build-time env (`VITE_GITHUB_OWNER`)** — auto-populated from `${{ github.repository_owner }}` in `.github/workflows/deploy.yml` (so custom domains work automatically too)
+4. **Local dev fallback** — defaults to `tufaful` (in `src/utils/githubOwner.ts`)
+
+Profile name, browser `<title>` / meta description, email (`mailto:` when public on GitHub), avatar initials, site domain link, cache keys, and fallback data all adapt automatically to the detected owner.
+
+- **Dynamic README Updater**: Run manually with:
+  ```bash
+  GITHUB_OWNER=<username> README_PATH=README.md node scripts/update-readme.mjs
+  ```
+  In GitHub Actions, `.github/workflows/update-readme.yml` automatically uses `${{ github.repository_owner }}` and skips cleanly if the target `README.md` does not include `AUTO-PROJECTS` markers. Pass an optional `GITHUB_TOKEN` to avoid API rate limits and `--force-timestamp` to update the timestamp even when content is unchanged.
+
+---
+
+## Deployment
+
+Deployment to **GitHub Pages** is automated via `.github/workflows/deploy.yml`:
+
+1. Triggered on every push to `main` or manually via `workflow_dispatch`.
+2. Installs dependencies with `npm install --legacy-peer-deps` on Node.js 22.
+3. Builds `./dist` via `npm run build` (generating `.nojekyll` and copying unbundled assets from `src/assets`).
+4. Uploads and deploys `./dist` using `actions/upload-pages-artifact` and `actions/deploy-pages`.
+
+To host your own copy (zero code changes required):
+1. Fork or copy this repository to `<username>.github.io`.
+2. Enable **GitHub Pages** with **GitHub Actions** as the source in repository settings.
+3. Push to `main` (or trigger the deploy workflow manually) — your profile, repositories, activity, and `username.github.io` metadata are configured automatically!
+
+---
+
+## Project Structure
 
 ```text
 .
-├── index.html                      # Semantic HTML5 shell with strict CSP
-├── 404.html                        # GitHub Pages SPA routing fallback
-├── config/
-│   └── site.config.json            # External site configuration
-├── assets/
-│   ├── css/
-│   │   ├── tokens.css              # Design tokens & dual-theme variables
-│   │   ├── layout.css              # Three-column layout, header, sidebars & responsive rules
-│   │   └── markdown.css            # GFM prose, tables, alerts, code highlighting & Mermaid
-│   └── js/
-│       ├── main.js                 # Application orchestrator & background refresh lifecycle
-│       ├── config.js               # Auto-profile detection, config loader & URL query overrides
-│       ├── github-api.js           # GitHub REST & Search API client with multi-tier fallbacks
-│       ├── cache.js                # localStorage cache manager with TTL & offline fallback
-│       ├── url-utils.js            # Safe URL validation & relative asset/link resolver
-│       ├── markdown-engine.js      # Marked.js + DOMPurify + Highlight.js + Mermaid engine
-│       ├── navigation.js           # Hierarchical sidebar, Table of Contents, scroll-spy & pagination
-│       ├── search.js               # Client-side search engine & accessible search modal
-│       ├── theme.js                # Light / Dark / System theme engine
-│       └── ui.js                   # Copy buttons, image fallbacks, notices & repository picker
-├── INSTALL.md                      # Step-by-step GitHub Pages & local setup guide
-├── LICENSE                         # GNU General Public License v3.0
-├── tests/
-│   └── run-tests.mjs               # Automated test suite (25/25 verification tests)
-└── .github/
-    └── workflows/
-        └── deploy.yml              # Automated GitHub Pages deployment workflow
+├── .github/
+│   └── workflows/
+│       ├── deploy.yml                 # Automated GitHub Pages build & deploy workflow
+│       └── update-readme.yml          # Scheduled (every 6h) GitHub README updater workflow
+├── index.html                         # HTML shell, SEO/OpenGraph metadata & Google Fonts
+├── metadata.json                      # App metadata
+├── package.json                       # Dependencies & npm scripts
+├── tsconfig.json                      # TypeScript configuration
+├── vite.config.ts                     # Vite build config, fork meta rewrite, .nojekyll & code splitting
+├── scripts/
+│   ├── update-readme.mjs              # CLI script to fetch GitHub data & update marked README blocks
+│   ├── update-readme-core.mjs         # Pure formatting, filtering, sanitization & marker utilities
+│   └── update-readme-core.test.mjs    # Unit tests for update-readme-core
+└── src/
+    ├── main.tsx                       # React entry point
+    ├── App.tsx                        # App state, theme sync, hash routing & ⌘K shortcut
+    ├── index.css                      # Tailwind v4 theme tokens & .readme-prose styles
+    ├── assets/images/                 # Hero studio image
+    ├── components/
+    │   ├── TopBar.tsx                 # Sticky header, navigation links & mobile drawer
+    │   ├── HeroSection.tsx            # Editorial hero synced with GitHub profile bio
+    │   ├── ProjectBento.tsx           # Search, sort, language tabs, view toggle & Bento grid
+    │   ├── ProfileReadmeView.tsx      # Live rendered profile README view
+    │   ├── RepoInspectorModal.tsx     # Modal with README, Releases/APKs & Commits tabs
+    │   ├── ActivitySection.tsx        # Chronological public GitHub activity feed
+    │   └── FooterSection.tsx          # Profile avatar, contact links & copyright footer
+    ├── data/
+    │   └── fallbackSnapshot.ts        # Offline / rate-limit fallback GitHub snapshot
+    ├── types/
+    │   └── github.ts                  # Shared TypeScript interfaces for GitHub data & UI state
+    └── utils/
+        ├── githubOwner.ts             # Zero-config GitHub username detection (query, host, env, fallback)
+        ├── githubOwner.test.ts        # Unit tests for githubOwner
+        ├── githubApi.ts               # GitHub REST & raw content fetcher with multi-tier caching
+        ├── githubLogic.ts             # Filtering, sorting, language aggregation & formatting helpers
+        ├── githubLogic.test.ts        # Unit tests for githubLogic
+        └── markdown.ts                # marked + DOMPurify sanitizer with relative URL & anchor handling
 ```
 
 ---
 
-## 📜 License
+## Author
 
-Distributed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for details.
-
-Copyright (c) 2026 **Tufaful Ambia** ([@tufaful](https://github.com/tufaful)).
-
----
-
-<div align="center">
-
-<sub>Built with clean code, passion &amp; curiosity — feel free to explore my repositories or drop a ⭐ if you find something useful!</sub>
-
-</div>
-
+Copyright © 2026 **MD Tufaful Ambia** ([@tufaful](https://github.com/tufaful)) · [tufaful.inbox@gmail.com](mailto:tufaful.inbox@gmail.com)

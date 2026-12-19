@@ -1,6 +1,6 @@
 {
-  "name": "Tufaful Documentation",
-  "description": "Dynamic GitBook-inspired GitHub README documentation website for tufaful.github.io built with pure HTML5, CSS3, and Vanilla ES Modules.",
+  "name": "MD Tufaful Ambia — GitHub Profile README",
+  "description": "Updated GitHub profile README.md for MD Tufaful Ambia, Full-Stack Web & Mobile App Developer.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Live rendered GitHub Markdown prose (light + dark aware, zero !important hacks) */
+.readme-prose {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.readme-prose h1,
+.readme-prose h2,
+.readme-prose h3,
+.readme-prose h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  color: rgb(24 24 27);
+}
+
+.dark .readme-prose h1,
+.dark .readme-prose h2,
+.dark .readme-prose h3,
+.dark .readme-prose h4 {
+  color: rgb(244 244 245);
+}
+
+.readme-prose h1 {
+  font-size: 1.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgb(228 228 231);
+}
+
+.dark .readme-prose h1,
+.dark .readme-prose h2 {
+  border-bottom-color: rgb(39 39 42);
+}
+
+.readme-prose h2 {
+  font-size: 1.375rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(228 228 231);
+}
+
+.readme-prose h3 {
+  font-size: 1.125rem;
+}
+
+.readme-prose p,
+.readme-prose ul,
+.readme-prose ol,
+.readme-prose blockquote,
+.readme-prose table,
+.readme-prose pre {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.readme-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+}
+
+.readme-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
+
+.readme-prose li {
+  margin-bottom: 0.35rem;
+}
+
+.readme-prose a {
+  color: rgb(37 99 235);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dark .readme-prose a {
+  color: rgb(96 165 250);
+}
+
+.readme-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.375rem;
+  background-color: rgb(244 244 245);
+  color: rgb(24 24 27);
+}
+
+.dark .readme-prose code {
+  background-color: rgb(39 39 42);
+  color: rgb(228 228 231);
+}
+
+.readme-prose pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background-color: rgb(244 244 245);
+  border: 1px solid rgb(228 228 231);
+}
+
+.dark .readme-prose pre {
+  background-color: rgb(24 24 27);
+  border-color: rgb(39 39 42);
+}
+
+.readme-prose pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.readme-prose img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.readme-prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.readme-prose th,
+.readme-prose td {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid rgb(228 228 231);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dark .readme-prose th,
+.dark .readme-prose td {
+  border-color: rgb(39 39 42);
+}
+
+.readme-prose th {
+  font-weight: 600;
+  background-color: rgb(244 244 245);
+}
+
+.dark .readme-prose th {
+  background-color: rgb(24 24 27);
+}
+
+.readme-prose hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid rgb(228 228 231);
+}
+
+.dark .readme-prose hr {
+  border-top-color: rgb(39 39 42);
+}
+
+.readme-prose p[align="center"],
+.readme-prose div[align="center"] {
+  text-align: center;
+}
+
+.readme-prose p[align="center"] img,
+.readme-prose div[align="center"] img {
+  margin: 0.15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

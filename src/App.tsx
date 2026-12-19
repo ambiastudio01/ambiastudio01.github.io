@@ -1,0 +1,248 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { TopBar } from './components/TopBar';
+import { HeroSection } from './components/HeroSection';
+import { ProjectBento } from './components/ProjectBento';
+import { ActivitySection } from './components/ActivitySection';
+import { FooterSection } from './components/FooterSection';
+import { RepoInspectorModal } from './components/RepoInspectorModal';
+import type {
+  GitHubRepo,
+  PortfolioSnapshot,
+  RepoLanguageMaps,
+  SnapshotSource,
+  SortMode,
+  ThemeMode,
+  ViewMode,
+} from './types/github';
+import { fetchAllRepoLanguages, fetchPortfolioSnapshot, GITHUB_OWNER } from './utils/githubApi';
+import { filterEligibleRepos, formatActivityFeed, safeExternalUrl } from './utils/githubLogic';
+import { DEFAULT_SITE_URL } from './utils/githubOwner';
+
+const THEME_STORAGE_KEY = 'portfolio_theme_v1';
+const LEGACY_THEME_STORAGE_KEY = 'tufaful_portfolio_theme_v1';
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const saved =
+      localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'dark';
+}
+
+function getRepoSlugFromHash(): string | null {
+  const hash = window.location.hash || '';
+  const match = hash.match(/^#\/repo\/([^/?#]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [snapshot, setSnapshot] = useState<PortfolioSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [source, setSource] = useState<SnapshotSource>('live');
+  const [rateLimited, setRateLimited] = useState(false);
+  const [resetAt, setResetAt] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const [repoLanguageMaps, setRepoLanguageMaps] = useState<RepoLanguageMaps>({});
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedLanguage, setSelectedLanguage] = useState('All');
+  const [sortMode, setSortMode] = useState<SortMode>('stars');
+  const [viewMode, setViewMode] = useState<ViewMode>('bento');
+  const [inspectedRepoName, setInspectedRepoName] = useState<string | null>(getRepoSlugFromHash);
+
+  // Sync Tailwind v4 .dark class on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const loadRepoLanguages = useCallback(
+    async (repos: GitHubRepo[], force = false, skipNetwork = false) => {
+      if (repos.length === 0) return;
+      try {
+        const langResult = await fetchAllRepoLanguages(repos, { force, skipNetwork });
+        if (Object.keys(langResult.repoLanguageMaps).length > 0) {
+          setRepoLanguageMaps(langResult.repoLanguageMaps);
+        }
+      } catch {
+        // Fallback gracefully to primary repo language in ProjectBento
+      }
+    },
+    []
+  );
+
+  const loadPortfolio = useCallback(
+    async (force = false) => {
+      if (force) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+
+      try {
+        const result = await fetchPortfolioSnapshot({ force });
+        setSnapshot(result.data);
+        setStale(result.stale);
+        setSource(result.source);
+        setRateLimited(result.rateLimited);
+        setResetAt(result.resetAt);
+
+        const nextEligible = filterEligibleRepos(result.data.repos, GITHUB_OWNER);
+        void loadRepoLanguages(nextEligible, force, result.rateLimited);
+      } catch {
+        setError('Unable to load live GitHub data right now. Please try again in a moment.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [loadRepoLanguages]
+  );
+
+  useEffect(() => {
+    loadPortfolio(false);
+  }, [loadPortfolio]);
+
+  // Sync modal with URL hash for shareable links & back button
+  useEffect(() => {
+    const handleHashChange = () => {
+      setInspectedRepoName(getRepoSlugFromHash());
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Keyboard shortcut: Ctrl/Cmd + K focuses repository search
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setViewMode('bento');
+        requestAnimationFrame(() => {
+          const input = document.getElementById('repo-search') as HTMLInputElement | null;
+          input?.focus();
+          input?.select();
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const eligibleRepos = useMemo(
+    () => filterEligibleRepos(snapshot?.repos ?? [], GITHUB_OWNER),
+    [snapshot]
+  );
+
+  const activityItems = useMemo(() => {
+    const allowed = new Set(eligibleRepos.map((repo) => repo.name));
+    return formatActivityFeed(snapshot?.events ?? [], allowed, GITHUB_OWNER, 6);
+  }, [snapshot, eligibleRepos]);
+
+  const inspectedRepo = useMemo(() => {
+    if (!inspectedRepoName) return null;
+    return (
+      eligibleRepos.find((repo) => repo.name.toLowerCase() === inspectedRepoName.toLowerCase()) ||
+      null
+    );
+  }, [eligibleRepos, inspectedRepoName]);
+
+  const handleSelectRepo = useCallback((repo: GitHubRepo) => {
+    window.location.hash = `#/repo/${encodeURIComponent(repo.name)}`;
+    setInspectedRepoName(repo.name);
+  }, []);
+
+  const handleCloseInspector = useCallback(() => {
+    setInspectedRepoName(null);
+    if (window.location.hash.startsWith('#/repo/')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  const handleNavigateProfile = useCallback(() => {
+    setViewMode('readme');
+    const target = document.getElementById('projects');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const displayName = snapshot?.profile?.name?.trim() || snapshot?.profile?.login || GITHUB_OWNER;
+
+  // Keep document title, description & OpenGraph tags aligned with the active GitHub owner/profile
+  useEffect(() => {
+    const title = `${displayName} — Developer Portfolio`;
+    document.title = title;
+    const desc =
+      snapshot?.profile?.bio?.trim() ||
+      `Engineering portfolio of ${displayName} synced dynamically from GitHub (${GITHUB_OWNER}).`;
+    const canonicalUrl = safeExternalUrl(snapshot?.profile?.blog) || DEFAULT_SITE_URL;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', desc);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', title);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', desc);
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', canonicalUrl);
+  }, [displayName, snapshot?.profile?.bio, snapshot?.profile?.blog]);
+
+  return (
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-zinc-950 dark:text-zinc-100">
+      <TopBar displayName={displayName} onNavigateProfile={handleNavigateProfile} />
+
+      <main>
+        <HeroSection profile={snapshot?.profile ?? null} />
+
+        <ProjectBento
+          repos={eligibleRepos}
+          repoLanguageMaps={repoLanguageMaps}
+          loading={loading && !snapshot}
+          error={error}
+          stale={stale}
+          source={source}
+          rateLimited={rateLimited}
+          resetAt={resetAt}
+          refreshing={refreshing}
+          fetchedAt={snapshot?.fetchedAt ?? null}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedLanguage={selectedLanguage}
+          onLanguageChange={setSelectedLanguage}
+          sortMode={sortMode}
+          onSortChange={setSortMode}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          theme={theme}
+          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          onRefresh={() => loadPortfolio(true)}
+          onSelectRepo={handleSelectRepo}
+        />
+
+        <ActivitySection items={activityItems} loading={loading && !snapshot} />
+      </main>
+
+      <FooterSection profile={snapshot?.profile ?? null} />
+
+      <RepoInspectorModal
+        repo={inspectedRepo}
+        prefetchedLanguageMap={inspectedRepo ? repoLanguageMaps[inspectedRepo.name] : undefined}
+        onClose={handleCloseInspector}
+      />
+    </div>
+  );
+}
+
+export default App;
