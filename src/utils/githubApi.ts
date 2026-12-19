@@ -222,24 +222,71 @@ export async function fetchPortfolioSnapshot(
   };
 }
 
+const README_FILENAME_CANDIDATES = ['README.md', 'readme.md', 'Readme.md', 'README.MD'];
+
 export async function fetchRepoReadmeWithMeta(
   repoName: string,
   branch = 'main'
-): Promise<{ content: string | null; branch: string }> {
+): Promise<{ content: string | null; branch: string; filename: string }> {
+  const encodedOwner = encodeURIComponent(GITHUB_OWNER);
+  const encodedRepo = encodeURIComponent(repoName);
   const candidates = branch === 'master' ? ['master', 'main'] : [branch, 'master'];
   const uniqueCandidates = [...new Set(candidates)];
+
   for (const ref of uniqueCandidates) {
-    const url = `https://raw.githubusercontent.com/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(repoName)}/${encodeURIComponent(ref)}/README.md`;
-    try {
-      const res = await fetch(url);
-      if (res.ok) {
-        return { content: await res.text(), branch: ref };
+    const encodedRef = encodeURIComponent(ref);
+    for (const filename of README_FILENAME_CANDIDATES) {
+      const url = `https://raw.githubusercontent.com/${encodedOwner}/${encodedRepo}/${encodedRef}/${filename}`;
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          return { content: await res.text(), branch: ref, filename };
+        }
+      } catch {
+        // Try next candidate
       }
-    } catch {
-      // Try next branch fallback
     }
   }
-  return { content: null, branch };
+
+  // Final fallback: GitHub API resolves any README casing, extension, or default branch name
+  try {
+    const apiRes = await fetch(
+      `https://api.github.com/repos/${encodedOwner}/${encodedRepo}/readme`,
+      { headers: API_HEADERS }
+    );
+    if (apiRes.ok) {
+      const meta = (await apiRes.json().catch(() => null)) as {
+        name?: string;
+        download_url?: string;
+        content?: string;
+        encoding?: string;
+      } | null;
+      const filename = meta?.name || 'README.md';
+      if (meta?.download_url) {
+        const rawRes = await fetch(meta.download_url).catch(() => null);
+        if (rawRes && rawRes.ok) {
+          const branchMatch = meta.download_url.match(
+            /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/([^/]+)\//
+          );
+          return {
+            content: await rawRes.text(),
+            branch: branchMatch ? decodeURIComponent(branchMatch[1]) : branch,
+            filename,
+          };
+        }
+      }
+      if (meta?.content && meta.encoding === 'base64') {
+        const binary = atob(meta.content.replace(/\s+/g, ''));
+        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+        const decoded = new TextDecoder('utf-8').decode(bytes);
+        return { content: decoded, branch, filename };
+      }
+    }
+  } catch {
+    // Gracefully report missing README below
+  }
+
+  return { content: null, branch, filename: 'README.md' };
 }
 
 export async function fetchRepoReadme(

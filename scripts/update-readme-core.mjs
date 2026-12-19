@@ -158,8 +158,6 @@ export function isEligibleRepo(repo, owner = 'tufaful') {
   if (repo.fork || repo.archived || repo.disabled) return false;
   if (repo.name.toLowerCase() === owner.toLowerCase()) return false;
   if (SCRATCH_NAME_PATTERNS.some((pattern) => pattern.test(repo.name))) return false;
-  const desc = typeof repo.description === 'string' ? repo.description.trim() : '';
-  if (desc.length < 10) return false;
   return true;
 }
 
@@ -240,7 +238,7 @@ export function formatProjectCard(repo, releaseTag, owner = 'tufaful') {
     ...badges,
     '</p>',
     '',
-    curated?.summary || sanitizeText(repo.description),
+    curated?.summary || sanitizeText(repo.description) || 'No description provided on GitHub yet.',
   ];
 
   if (curated?.highlights) {

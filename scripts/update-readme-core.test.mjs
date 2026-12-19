@@ -11,13 +11,31 @@ import {
   stripUpdatedTimestamp,
 } from './update-readme-core.mjs';
 
-test('isEligibleRepo keeps real repos and filters forks, profile repo, and scratch repos', () => {
+test('isEligibleRepo keeps real repos (even with short or empty descriptions) and filters forks, profile repo, and scratch repos', () => {
   assert.equal(
     isEligibleRepo({
       name: 'RentLedger',
       fork: false,
       archived: false,
       description: '100% offline Android rental management app.',
+    }),
+    true
+  );
+  assert.equal(
+    isEligibleRepo({
+      name: 'OpenHost',
+      fork: false,
+      archived: false,
+      description: 'OH',
+    }),
+    true
+  );
+  assert.equal(
+    isEligibleRepo({
+      name: 'NoDescApp',
+      fork: false,
+      archived: false,
+      description: null,
     }),
     true
   );

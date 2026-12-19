@@ -59,8 +59,6 @@ export function filterEligibleRepos(repos: GitHubRepo[], owner: string): GitHubR
     if (repo.fork || repo.archived || repo.disabled) return false;
     if (repo.name.toLowerCase() === lowerOwner) return false;
     if (SCRATCH_NAME_PATTERNS.some((pattern) => pattern.test(repo.name))) return false;
-    const desc = (repo.description || '').trim();
-    if (desc.length < 10) return false;
     return true;
   });
 }

@@ -36,9 +36,11 @@ function makeRepo(overrides: Partial<GitHubRepo> & { name: string }): GitHubRepo
   };
 }
 
-test('filterEligibleRepos excludes forks, profile repo, archived, and scratch repos', () => {
+test('filterEligibleRepos excludes forks, profile repo, archived, and scratch repos while allowing short or missing descriptions', () => {
   const repos = [
     makeRepo({ name: 'RentLedger', language: 'Kotlin' }),
+    makeRepo({ name: 'OpenHost', description: 'OH', language: 'TypeScript' }),
+    makeRepo({ name: 'NoDescApp', description: null, language: 'JavaScript' }),
     makeRepo({ name: 'VaultExplorer', fork: true }),
     makeRepo({ name: 'tufaful' }),
     makeRepo({ name: 'Test-', description: 'Oph ' }),
@@ -48,7 +50,7 @@ test('filterEligibleRepos excludes forks, profile repo, archived, and scratch re
   const eligible = filterEligibleRepos(repos, 'tufaful');
   assert.deepEqual(
     eligible.map((r) => r.name),
-    ['RentLedger']
+    ['RentLedger', 'OpenHost', 'NoDescApp']
   );
 });
 

@@ -33,7 +33,6 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ profile }) => {
 
   const displayName = profile?.name?.trim() || profile?.login || GITHUB_OWNER;
   const initials = getInitials(displayName);
-  const location = profile?.location?.trim();
   const profileUrl =
     safeExternalUrl(profile?.html_url) || `https://github.com/${encodeURIComponent(GITHUB_OWNER)}`;
   const siteUrl = safeExternalUrl(profile?.blog) || DEFAULT_SITE_URL;
@@ -111,12 +110,33 @@ export const FooterSection: React.FC<FooterSectionProps> = ({ profile }) => {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-500">
-          <p>
-            © {new Date().getFullYear()} {displayName}
-            {location ? ` · ${location}` : ''}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
+          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <span>
+              © <span className="tabular-nums">{new Date().getFullYear()}</span> MD Tufaful Ambia
+            </span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://github.com/tufaful"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="MD Tufaful Ambia on GitHub (@tufaful)"
+              className="whitespace-nowrap font-medium text-zinc-700 underline decoration-zinc-300 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:decoration-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-blue-400 dark:hover:decoration-blue-400"
+            >
+              @tufaful
+            </a>
           </p>
-          <p>Built with React, TypeScript &amp; GitHub.</p>
+          <p className="flex items-center gap-1.5">
+            <span>Released under the</span>
+            <a
+              href="https://github.com/tufaful/tufaful.github.io/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap font-medium text-zinc-700 underline decoration-zinc-300 underline-offset-4 transition-colors duration-150 hover:text-blue-600 hover:decoration-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:decoration-zinc-700 dark:hover:text-blue-400 dark:hover:decoration-blue-400"
+            >
+              MIT License
+            </a>
+          </p>
         </div>
       </div>
     </footer>

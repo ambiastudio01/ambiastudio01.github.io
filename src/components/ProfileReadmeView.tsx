@@ -6,6 +6,7 @@ import { renderSafeReadmeHtml } from '../utils/markdown';
 export const ProfileReadmeView: React.FC = () => {
   const [markdown, setMarkdown] = useState<string | null>(null);
   const [readmeBranch, setReadmeBranch] = useState<string>('main');
+  const [readmeFilename, setReadmeFilename] = useState<string>('README.md');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -16,13 +17,14 @@ export const ProfileReadmeView: React.FC = () => {
     setError(null);
 
     fetchRepoReadmeWithMeta(GITHUB_OWNER, 'main')
-      .then(({ content, branch }) => {
+      .then(({ content, branch, filename }) => {
         if (!active) return;
         if (!content) {
           setError('Could not load the live GitHub profile README.');
         } else {
           setMarkdown(content);
           setReadmeBranch(branch);
+          setReadmeFilename(filename);
         }
       })
       .catch(() => {
@@ -46,7 +48,7 @@ export const ProfileReadmeView: React.FC = () => {
     <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/50">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3.5 sm:px-7 dark:border-zinc-800">
         <p className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
-          {GITHUB_OWNER}/{GITHUB_OWNER} · README.md
+          {GITHUB_OWNER}/{GITHUB_OWNER} · {readmeFilename}
         </p>
         <a
           href={`https://github.com/${encodeURIComponent(GITHUB_OWNER)}/${encodeURIComponent(GITHUB_OWNER)}`}

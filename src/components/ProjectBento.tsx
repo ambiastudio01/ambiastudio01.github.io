@@ -350,7 +350,7 @@ export const ProjectBento: React.FC<ProjectBentoProps> = ({
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
                   {rateLimited
                     ? 'GitHub API rate limit reached. Try refreshing in a moment or switch to the Profile README tab.'
-                    : 'No eligible public repositories found yet (non-fork repos with descriptions of 10+ characters appear automatically).'}
+                    : 'No eligible public repositories found yet.'}
                 </p>
                 <button
                   type="button"
@@ -473,11 +473,13 @@ export const ProjectBento: React.FC<ProjectBentoProps> = ({
                         </div>
 
                         <p
-                          className={`mt-4 leading-relaxed text-zinc-600 dark:text-zinc-400 ${
-                            isLead ? 'max-w-2xl text-[0.95rem]' : 'line-clamp-4 text-sm'
-                          }`}
+                          className={`mt-4 leading-relaxed ${
+                            repo.description?.trim()
+                              ? 'text-zinc-600 dark:text-zinc-400'
+                              : 'italic text-zinc-400 dark:text-zinc-500'
+                          } ${isLead ? 'max-w-2xl text-[0.95rem]' : 'line-clamp-4 text-sm'}`}
                         >
-                          {repo.description}
+                          {repo.description?.trim() || 'No description provided on GitHub yet.'}
                         </p>
                       </div>
 
