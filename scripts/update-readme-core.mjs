@@ -274,11 +274,13 @@ export function formatActivitySection(events, allowedRepoNames, owner = 'tufaful
     String(b?.created_at || '').localeCompare(String(a?.created_at || ''))
   );
 
+  const lowerOwnerPrefix = `${String(owner || '').toLowerCase()}/`;
+
   for (const event of sortedEvents) {
     if (entries.length >= limit) break;
     const fullName = event?.repo?.name;
-    if (typeof fullName !== 'string' || !fullName.startsWith(`${owner}/`)) continue;
-    const repoName = fullName.slice(owner.length + 1);
+    if (typeof fullName !== 'string' || !fullName.toLowerCase().startsWith(lowerOwnerPrefix)) continue;
+    const repoName = fullName.slice(lowerOwnerPrefix.length);
     if (allowed.size > 0 && !allowed.has(repoName)) continue;
 
     const date = typeof event.created_at === 'string' ? event.created_at.slice(0, 10) : '';

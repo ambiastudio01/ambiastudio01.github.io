@@ -244,11 +244,13 @@ export function formatActivityFeed(
   const seen = new Set<string>();
   const items: ActivityItem[] = [];
 
+  const lowerOwnerPrefix = `${owner.toLowerCase()}/`;
+
   for (const event of sorted) {
     if (items.length >= limit) break;
     const fullName = event?.repo?.name || '';
-    if (!fullName.startsWith(`${owner}/`)) continue;
-    const repoName = fullName.slice(owner.length + 1);
+    if (!fullName.toLowerCase().startsWith(lowerOwnerPrefix)) continue;
+    const repoName = fullName.slice(lowerOwnerPrefix.length);
     if (allowedRepoNames.size > 0 && !allowedRepoNames.has(repoName)) continue;
 
     const isoDate = event.created_at || '';

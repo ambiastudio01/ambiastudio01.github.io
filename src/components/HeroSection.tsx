@@ -10,8 +10,9 @@ interface HeroSectionProps {
 }
 
 function formatEditorialBio(rawBio: string | null | undefined): string {
-  const fallback =
-    'Building offline-first Android applications, retail ERP platforms, and dependable full-stack web systems.';
+  const fallback = IS_DEFAULT_OWNER
+    ? 'Building offline-first Android applications, retail ERP platforms, and dependable full-stack web systems.'
+    : `Open-source projects, documentation, releases, and source code synced directly from @${GITHUB_OWNER} on GitHub.`;
   const trimmed = rawBio?.trim();
   if (!trimmed) return fallback;
   return trimmed.replace(/\s*\|\s*/g, ' · ');
