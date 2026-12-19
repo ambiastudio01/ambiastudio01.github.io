@@ -12,6 +12,7 @@ import type {
   SnapshotSource,
   SortMode,
   ThemeMode,
+  ThemePreference,
   ViewMode,
 } from './types/github';
 import { fetchAllRepoLanguages, fetchPortfolioSnapshot, GITHUB_OWNER } from './utils/githubApi';
@@ -21,17 +22,22 @@ import { DEFAULT_SITE_URL } from './utils/githubOwner';
 const THEME_STORAGE_KEY = 'portfolio_theme_v1';
 const LEGACY_THEME_STORAGE_KEY = 'tufaful_portfolio_theme_v1';
 
-function getInitialTheme(): ThemeMode {
+function getInitialThemePreference(): ThemePreference {
   try {
     const saved =
       localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') {
+    if (saved === 'light' || saved === 'dark' || saved === 'system') {
       return saved;
     }
   } catch {
     // Ignore storage access errors
   }
-  return 'dark';
+  return 'system';
+}
+
+function getSystemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return true;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 function getRepoSlugFromHash(): string | null {
@@ -41,7 +47,8 @@ function getRepoSlugFromHash(): string | null {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [themePreference, setThemePreference] = useState<ThemePreference>(getInitialThemePreference);
+  const [systemDark, setSystemDark] = useState<boolean>(getSystemPrefersDark);
   const [snapshot, setSnapshot] = useState<PortfolioSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -58,16 +65,46 @@ export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('bento');
   const [inspectedRepoName, setInspectedRepoName] = useState<string | null>(getRepoSlugFromHash);
 
-  // Sync Tailwind v4 .dark class on <html>
+  const theme: ThemeMode =
+    themePreference === 'system' ? (systemDark ? 'dark' : 'light') : themePreference;
+
+  // Listen for live OS/browser Light <-> Dark changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setSystemDark(event.matches);
+    };
+    setSystemDark(mediaQuery.matches);
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
+
+  // Sync Tailwind v4 .dark class & colorScheme on <html>
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
+    root.style.colorScheme = theme;
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem(THEME_STORAGE_KEY, themePreference);
     } catch {
       // Ignore storage errors
     }
-  }, [theme]);
+  }, [theme, themePreference]);
+
+  const handleToggleTheme = useCallback(() => {
+    setThemePreference((prev) => {
+      const firstOverride: ThemeMode = systemDark ? 'light' : 'dark';
+      const secondOverride: ThemeMode = systemDark ? 'dark' : 'light';
+      if (prev === 'system') return firstOverride;
+      if (prev === firstOverride) return secondOverride;
+      return 'system';
+    });
+  }, [systemDark]);
 
   const loadRepoLanguages = useCallback(
     async (repos: GitHubRepo[], force = false, skipNetwork = false) => {
@@ -236,7 +273,8 @@ export function App() {
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           theme={theme}
-          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          themePreference={themePreference}
+          onToggleTheme={handleToggleTheme}
           onRefresh={() => loadPortfolio(true)}
           onSelectRepo={handleSelectRepo}
         />

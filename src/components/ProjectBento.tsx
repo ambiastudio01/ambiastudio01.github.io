@@ -5,6 +5,7 @@ import {
   GitFork,
   Globe,
   LayoutGrid,
+  Monitor,
   Moon,
   RefreshCw,
   Search,
@@ -18,6 +19,7 @@ import type {
   SnapshotSource,
   SortMode,
   ThemeMode,
+  ThemePreference,
   ViewMode,
 } from '../types/github';
 import {
@@ -51,6 +53,7 @@ interface ProjectBentoProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   theme: ThemeMode;
+  themePreference: ThemePreference;
   onToggleTheme: () => void;
   onRefresh: () => void;
   onSelectRepo: (repo: GitHubRepo) => void;
@@ -76,6 +79,7 @@ export const ProjectBento: React.FC<ProjectBentoProps> = ({
   viewMode,
   onViewModeChange,
   theme,
+  themePreference,
   onToggleTheme,
   onRefresh,
   onSelectRepo,
@@ -201,11 +205,29 @@ export const ProjectBento: React.FC<ProjectBentoProps> = ({
               <button
                 type="button"
                 onClick={onToggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-label={
+                  themePreference === 'system'
+                    ? `Theme: Auto (${theme === 'dark' ? 'Dark' : 'Light'}). Switch theme`
+                    : themePreference === 'light'
+                      ? 'Theme: Light. Switch theme'
+                      : 'Theme: Dark. Switch theme'
+                }
+                title={
+                  themePreference === 'system'
+                    ? `Auto (${theme === 'dark' ? 'Dark' : 'Light'}) — click to switch`
+                    : themePreference === 'light'
+                      ? 'Light theme — click to switch'
+                      : 'Dark theme — click for Auto'
+                }
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 transition-colors duration-150 hover:bg-zinc-100 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
-                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {themePreference === 'system' ? (
+                  <Monitor className="h-4 w-4" aria-hidden="true" />
+                ) : themePreference === 'light' ? (
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                )}
               </button>
 
               <button
