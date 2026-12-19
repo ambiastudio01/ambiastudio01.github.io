@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Mail } from 'lucide-react';
-import heroStudioImg from '../assets/images/hero_systems_studio_1797688759537.jpg';
+import heroStudioImg from '../assets/images/hero_developer_workspace_1797700648582.jpg';
 import type { GitHubProfile } from '../types/github';
 import { DEFAULT_SITE_HOST, GITHUB_OWNER, IS_DEFAULT_OWNER } from '../utils/githubOwner';
 import { safeExternalUrl } from '../utils/githubLogic';
@@ -87,9 +87,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ profile }) => {
             {!imageFailed ? (
               <img
                 src={heroStudioImg}
-                alt="Precision anodized grid and obsidian glass hardware aesthetic representing modular software systems"
+                alt="Minimalist software developer workstation with laptop, mechanical keyboard, Android phone, and engineering notebook on a dark slate desk"
+                referrerPolicy="no-referrer"
                 onError={() => setImageFailed(true)}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-center"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-blue-950 p-8">
