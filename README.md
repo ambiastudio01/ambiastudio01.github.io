@@ -12,7 +12,7 @@
 A zero-backend, GitHub-synced portfolio built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS**.  
 Fork or copy it to `<your-username>.github.io` and get a live, auto-updating portfolio with **zero code changes**.
 
-[Live Demo](https://tufaful.github.io/) · [Deploy Your Own](#deploy-your-own) · [Features](#features) · [Troubleshooting](#troubleshooting) · [Local Dev](#local-development)
+[Live Demo](https://tufaful.github.io/) · [Deploy Your Own](#deploy-your-own) · [Features](#features) · [Troubleshooting](#troubleshooting) · [Tech Stack](#tech-stack)
 
 </div>
 
@@ -97,35 +97,6 @@ The active GitHub username is resolved in this priority order (`src/utils/github
 | Profile README tab says not found | Ensure `<your-username>/<your-username>` is public and has a `README.md` / `readme.md`, then click **Refresh (↻)**. |
 | Newly edited repo/description not showing | Click the **Refresh (↻)** button next to the theme toggle to bypass the 30-minute `localStorage` cache. |
 | Using a custom domain | Set it in **Settings → Pages → Custom domain** — `VITE_GITHUB_OWNER` is baked in at build time. |
-
----
-
-## Local Development
-
-**Prerequisites:** Node.js 22+ and npm
-
-```bash
-npm install --legacy-peer-deps
-npm run dev
-```
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start Vite dev server at `http://localhost:3000` |
-| `npm run build` | Build production static bundle into `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run TypeScript type check (`tsc --noEmit`) |
-| `npx tsx --test src/utils/githubOwner.test.ts` | Test dynamic owner detection & username validation |
-| `npx tsx --test src/utils/githubLogic.test.ts` | Test filtering, sorting, language stats & activity formatting |
-| `node --test scripts/update-readme-core.test.mjs` | Test README updater core logic |
-
-To run the dynamic README updater manually:
-
-```bash
-GITHUB_OWNER=<username> README_PATH=README.md node scripts/update-readme.mjs
-```
-
-*(Pass an optional `GITHUB_TOKEN` to avoid API rate limits and `--force-timestamp` to refresh the date even when content is unchanged.)*
 
 ---
 
